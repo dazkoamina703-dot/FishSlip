@@ -86,16 +86,23 @@ sealed class Art {
         }
         Box(93,113,32,2,"#89CDC1"); Box(135,113,16,2,"#89CDC1");
     }
-    public void Printer(bool paused, int hover, bool compact, long keys, bool glowing) {
+    public void Printer(bool paused, int hover, bool compact, Slip s, bool glowing) {
         Box(10,14,302,103,"#260B2932",19);
         Box(7,6,306,104,"#259B93",18,3);
         Box(7,5,306,93,Mint,18,3);
         Box(20,10,280,4,"#9BF1DA",2);
         Box(21,23,43,43,Ink,11);
         Fish(24,33,1.5,0,0);
-        Text(compact ? keys.ToString("N0") + " 次" : "摸鱼小票机",75,33,compact ? 17:21);
-        Dot(80,56,4,paused ? "#FF805E" : glowing ? "#FFFFFF" : "#EEFF95",1.5);
-        Text(paused ? "PAUSED" : "FISH SLIP",91,57,13,Ink,0,true);
+        if (compact) {
+            Text("键盘",74,32,12); Text("鼠标",74,55,12);
+            Text(s.Keys.ToString("N0"),198,32,s.Keys>=10000000?12:16,Ink,2,true);
+            Text(s.Clicks.ToString("N0"),198,55,s.Clicks>=10000000?12:16,Ink,2,true);
+            Dot(62,23,5,paused ? "#FF805E" : glowing ? "#FFFFFF" : "#EEFF95",1.5);
+        } else {
+            Text("摸鱼小票机",75,33,21);
+            Dot(80,56,4,paused ? "#FF805E" : glowing ? "#FFFFFF" : "#EEFF95",1.5);
+            Text(paused ? "PAUSED" : "FISH SLIP",91,57,13,Ink,0,true);
+        }
         for(int i=0;i<2;i++) {
             double x=213+i*46;
             Box(x,27,36,38,Ink,9);
@@ -126,12 +133,16 @@ sealed class Art {
         Text(s.Printed.ToString("yyyy.MM.dd  HH:mm"),238,18,13,Dim,2,true);
         Dash(29);
         Scene(s,phase);
-        string n=s.Keys.ToString("N0");
-        Text(n,128,143,n.Length>9 ? 24:n.Length>6 ? 34:46,Ink,1,true);
-        Text("键 盘 敲 击  /  次",128,174,12,Dim,1);
+        string keys=s.Keys.ToString("N0"), clicks=s.Clicks.ToString("N0");
+        double size=Math.Min(36,174.0/Math.Max(keys.Length,clicks.Length));
+        Text(keys,68,143,size,Ink,1,true);
+        Text(clicks,188,143,size,"#087D73",1,true);
+        Box(127,130,1,48,"#CFCEBA");
+        Text("键盘敲击 / 次",68,174,12,Dim,1);
+        Text("鼠标点击 / 次",188,174,12,Dim,1);
         Dash(191);
         Text("本单时长",68,210,12,Dim,1);
-        Text("每分钟敲击",188,210,12,Dim,1);
+        Text("键盘 / 分钟",188,210,12,Dim,1);
         Box(127,207,1,30,"#CFCEBA");
         Text(s.Elapsed,68,232,18,Ink,1,true);
         Text(s.Rate.ToString(),188,232,18,Ink,1,true);
@@ -146,7 +157,7 @@ sealed class Art {
         Text("F I S H   S L I P",128,345,10,Dim,1,true);
     }
     public void Live(Slip s, bool paused, int hover, bool compact, int phase, double offset, double feed) {
-        Printer(paused,hover,compact,s.Keys,phase!=0);
+        Printer(paused,hover,compact,s,phase!=0);
         if (!compact) {
             double h=Height(s)+feed;
             g.PushClip(new RectangleGeometry(new Rect(20,88,280,420)));
@@ -159,19 +170,19 @@ sealed class Art {
             g.Pop();
             double y=h-40;
             Dash(y);
-            if (s.Keys>0) {
+            if (s.Total>0) {
                 Box(18,y+5,220,31,hover==3 ? "#FFC08B" : "#FF9269",7,1.8);
                 Dot(83,y+17,3.2,Paper,1.7); Dot(83,y+25,3.2,Paper,1.7);
                 Line(86,y+18,98,y+26); Line(86,y+24,98,y+16);
                 Text("撕下小票",108,y+20,14);
-            } else Text(paused ? "已暂停  ·  点击 ▶ 继续" : "敲敲键盘，开始出纸",128,y+20,14,"#137F74",1);
+            } else Text(paused ? "已暂停  ·  点击 ▶ 继续" : "敲键盘或点鼠标，开始出纸",128,y+20,14,"#137F74",1);
             g.Pop(); g.Pop();
         }
         if (!compact && offset<=0) Box(32,88,256,5,"#22172F3B");
     }
     public static int Height(Slip s) {
         // Each release feeds a few pixels. Once full, the roller still bounces.
-        return 232 + (int)Math.Min(127,s.Keys*5);
+        return 232 + (int)Math.Min(127,s.Total*5);
     }
     public void Ticket(Slip s) {
         Box(0,0,320,462,"#6BD6C1");

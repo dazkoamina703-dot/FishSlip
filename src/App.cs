@@ -44,7 +44,7 @@ sealed class Desk : Window {
             listening=TapInput.Listen(handle);
             if(!listening) {
                 session.Toggle();
-                MessageBox.Show("未能接收键盘事件，请点击继续重试。",Title);
+                MessageBox.Show("未能接收键鼠事件，请点击继续重试。",Title);
             }
         };
         MouseMove+=delegate(object o, MouseEventArgs e) {
@@ -87,7 +87,7 @@ sealed class Desk : Window {
             bool anim=tearing.IsRunning || roller.IsRunning;
             timer.Interval=TimeSpan.FromMilliseconds(anim?24:1000);
             if(IsVisible) paper.InvalidateVisual();
-            if(!anim && (session.Keys==0 || session.Paused || !IsVisible || compact)) timer.Stop();
+            if(!anim && (session.Empty || session.Paused || !IsVisible || compact)) timer.Stop();
         };
     }
     void Reveal() {
@@ -105,8 +105,7 @@ sealed class Desk : Window {
         session.Toggle();listening=!session.Paused; Refresh();
     }
     IntPtr Input(IntPtr h,int msg,IntPtr w,IntPtr l,ref bool handled) {
-        if(msg==TapInput.Message && listening && TapInput.IsRelease(l)) {
-            session.Tap();
+        if(msg==TapInput.Message && listening && TapInput.Record(l,session)) {
             if(IsVisible) {
                 flip=flip==1?-1:1; roller.Restart();
                 if(timer.Interval.TotalMilliseconds>25) timer.Interval=TimeSpan.FromMilliseconds(24);
@@ -128,7 +127,7 @@ sealed class Desk : Window {
     int Hit(Point p) {
         if(p.Y>=20 && p.Y<68 && p.X>=210 && p.X<=299) return p.X<255?1:2;
         double y=88+Art.Height(session.Snapshot())-40;
-        if(!compact && session.Keys>0 && p.X>48 && p.X<272 && p.Y>=y && p.Y<=y+44) return 3;
+        if(!compact && !session.Empty && p.X>48 && p.X<272 && p.Y>=y && p.Y<=y+44) return 3;
         return 0;
     }
     void Paint(Art art) {
@@ -143,7 +142,7 @@ sealed class Desk : Window {
             session.Paused,hover,compact,roller.IsRunning?flip:0,offset,feed);
     }
     void Tear() {
-        if(tearing.IsRunning || session.Keys==0) return;
+        if(tearing.IsRunning || session.Empty) return;
         last=session.Tear();
         if(compact || !IsVisible) { Reveal(); Panels.Preview(this,last); return; }
         tearing.Restart();timer.Interval=TimeSpan.FromMilliseconds(20);Refresh();
@@ -157,7 +156,7 @@ sealed class Desk : Window {
             Background=Art.B("#FFF9E9"),Foreground=Art.B("#172F3B") };
         if(!IsVisible) Item(menu,"显示小票机",Reveal);
         Item(menu,session.Paused?"继续计数":"暂停计数",Pause);
-        Item(menu,"撕下小票",Tear,session.Keys>0 && !tearing.IsRunning);
+        Item(menu,"撕下小票",Tear,!session.Empty && !tearing.IsRunning);
         Item(menu,"查看上一张",delegate {Reveal();Panels.Preview(this,last);},last!=null);
         menu.Items.Add(new Separator());
         Item(menu,compact?"展开小票":"迷你模式",delegate {Reveal();Fold();});
@@ -173,7 +172,7 @@ sealed class Desk : Window {
         });
         Item(menu,"使用与隐私",delegate {
             Reveal();
-            MessageBox.Show(this,"摸鱼小票机  ·  FishSlip  1.0.0\n\n按键松开时计一次，首个按键开始计时。\n不足一分钟时，每分钟敲击显示实际次数。\n双击机身切换迷你模式，拖动机身移动。\n\n程序只统计次数，不解析键名，不联网。\n隐藏后仍计数，暂停会停止接收键盘事件。\n撕票后重新计数，退出时清空，图片需手动保存。",Title);
+            MessageBox.Show(this,"摸鱼小票机  ·  FishSlip  1.1.0\n\n键盘松开计一次，鼠标按下计一次，首次操作开始计时。\n鼠标支持左、右、中键和两个侧键，不计滚动和本程序窗口内的点击。\n每分钟敲击仅统计键盘，不足一分钟显示实际次数。\n双击机身切换迷你模式，拖动机身移动。\n\n只统计次数，不解析键名，不保存点击位置，不联网。\n隐藏后仍计数，暂停会停止接收键鼠事件。\n撕票后重新计数，退出时清空，图片需手动保存。",Title);
         });
         Item(menu,"退出",Close);
         menu.IsOpen=true;

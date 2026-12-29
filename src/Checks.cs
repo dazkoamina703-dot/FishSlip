@@ -6,15 +6,15 @@ using System.Windows;
 using System.Reflection;
 [assembly:AssemblyTitle("摸鱼小票机")]
 [assembly:AssemblyProduct("FishSlip")]
-[assembly:AssemblyVersion("1.0.0.0")]
+[assembly:AssemblyVersion("1.1.0.0")]
 
 #if TEST
 static class Checks {
     static void Verify(bool condition) {
         if(!condition)throw new Exception("Check failed");
     }
-    static Slip Example(int n) {
-        return new Slip(1,n,TimeSpan.FromSeconds(675),new DateTime(2026,8,19,16,30,0));
+    static Slip Example(int n, int clicks=0) {
+        return new Slip(1,n,clicks,TimeSpan.FromSeconds(675),new DateTime(2026,8,19,16,30,0));
     }
     // Optional interactive smoke test. Only send F24 while our own window is active.
     [System.Runtime.InteropServices.DllImport("user32.dll")]
@@ -33,7 +33,7 @@ static class Checks {
         Window coffee=null;
         timer.Tick+=delegate {
             try {
-                info.AppendLine(stage+" : "+desk.TestSession.Keys);
+                info.AppendLine(stage+" : "+desk.TestSession.Keys+" / "+desk.TestSession.Clicks);
                 switch(stage++) {
                     case 0: desk.Activate();break;
                     case 1: Pulse(desk);break;
@@ -76,6 +76,19 @@ static class Checks {
             Verify(s.Paused && s.Keys==1);
             s.Toggle();s.Tap(); Slip ticket=s.Tear();
             Verify(ticket.Keys==2 && s.Keys==0 && s.Number==2 && s.Snapshot().Elapsed=="00:00");
+            Verify(TapInput.PressCount(0)==0 && TapInput.PressCount(0xEAA)==0);
+            foreach(int button in new[]{1,4,16,64,256}) Verify(TapInput.PressCount(button)==1);
+            Verify(TapInput.PressCount(0x155)==5 && TapInput.PressCount(0x405)==2);
+            s.Tap(1);s.Tap(1);
+            Verify(!s.Empty && s.Clicks==2 && s.Keys==0 && Art.Height(s.Snapshot())==242);
+            s.Toggle();s.Tap(1);s.Tap();
+            Slip mouseOnly=s.Tear();
+            Verify(mouseOnly.Keys==0 && mouseOnly.Clicks==2 && mouseOnly.Level>0 && mouseOnly.Rate==0);
+            Verify(s.Empty && s.Paused && s.Tear()==null);
+            s.Toggle();s.Tap(2);s.Tap();
+            Slip mixed=s.Tear();
+            Verify(mixed.Total==3 && mixed.Clicks==2 && mixed.Keys==1 && mixed.Rate==1);
+            Verify(s.Empty && s.Snapshot().Total==0 && s.Number==4);
             Verify(Example(800).Level==5 && Example(225).Rate==20);
             Verify(Art.Height(Example(2000))==359 && Art.Height(Example(0))==232);
             var bmp=Art.Receipt(ticket); Verify(bmp.PixelWidth==960 && bmp.PixelHeight==1386);
@@ -88,9 +101,11 @@ static class Checks {
         }
     }
     public static void Samples() {
-        var sample=Example(1286);
+        var sample=Example(1286,327);
         Art.Save(Art.Render(320,468,2,delegate(Art a){a.Live(sample,false,0,false,0,0,0);}),"live.png");
         Art.Save(Art.Receipt(sample),"ticket.png");
+        Art.Save(Art.Render(320,122,2,delegate(Art a){a.Live(sample,false,0,true,0,0,0);}),"compact.png");
+        Art.Save(Art.Render(320,340,2,delegate(Art a){a.Live(Example(0,1),false,0,false,0,0,0);}),"click.png");
         Art.Save(Art.Render(320,340,1,delegate(Art a){a.Live(Example(0),false,0,false,0,0,0);}),"start.png");
         Art.Save(Art.Render(960,500,1.5,delegate(Art a){
             a.Box(0,0,960,500,"#153440");
@@ -98,7 +113,7 @@ static class Checks {
             a.Box(58,69,204,34,"#60DEBF",17);
             a.Text("FISH SLIP   /   WIN",160,86,16,"#153440",1,true);
             a.Text("摸鱼小票机",54,162,62,"#FFF9E9");
-            a.Text("把今天敲过的键，",58,252,32,"#FFFFFF");
+            a.Text("把每次敲击和点击，",58,252,32,"#FFFFFF");
             a.Text("撕成一张小票。",58,299,32,"#FFFFFF");
             a.Text("离线计数    /    像素小鱼    /    一键出图",60,392,18,"#8CE4CF");
             a.Translate(564,22);
