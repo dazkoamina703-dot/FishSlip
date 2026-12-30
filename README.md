@@ -1,14 +1,22 @@
-# 摸鱼小票机 · FishSlip
+<h1 align="center"><a href="https://github.com/MoyuLabs"><img src="docs/moyulabs.png" width="100%" alt="摸鱼实验室 · 摸鱼小票机 FishSlip ｜ 忙完一阵，给自己开张小票。"></a></h1>
 
-![一台薄荷绿的像素小票机，分别显示键盘敲击和鼠标点击次数](docs/banner.png)
+<p align="center">
+  <strong><a href="https://github.com/MoyuLabs/FishSlip/releases/latest/download/FishSlip.exe">↓ 下载 FishSlip.exe</a></strong>　·　<a href="https://github.com/MoyuLabs/FishSlip/releases/latest">版本说明与校验文件</a>　·　<a href="https://github.com/MoyuLabs/FishSlip/issues">反馈问题</a>
+  <br>
+  <sub>Windows 10 / 11　 ·　 免费免安装　 ·　 离线运行　 ·　 无广告</sub>
+</p>
 
 敲键盘、点鼠标，像素小鱼跟着甩尾巴，纸条一点点从桌面小票机里滑出来。忙完一段，点一下 **撕下小票**，看看自己今天是「带薪潜水员」还是「赛博八爪鱼」。
 
-**[下载 Windows 版](https://github.com/dazkoamina703-dot/FishSlip/releases/latest/download/FishSlip.exe)**　·　Windows 10 / 11　·　免安装　·　离线运行　·　无广告
+![一台薄荷绿的像素小票机，分别显示键盘敲击和鼠标点击次数](docs/banner.png)
+
+<p align="center">
+  <a href="#开一张小票">开一张小票</a>　·　<a href="#隐私">隐私</a>　·　<a href="#从源码构建">从源码构建</a>
+</p>
 
 ## 开一张小票
 
-从 [Releases](https://github.com/dazkoamina703-dot/FishSlip/releases/latest) 下载 `FishSlip.exe`，双击启动。需要 .NET Framework 4.8，建议使用带中文字体的系统。程序未经商业代码签名，可以在发布页核对 SHA-256，也可以用下方命令自行编译。
+从 [Releases](https://github.com/MoyuLabs/FishSlip/releases/latest) 下载 `FishSlip.exe`，双击启动。需要 .NET Framework 4.8，建议使用带中文字体的系统。程序未经商业代码签名，可以在发布页核对 SHA-256，也可以用下方命令自行编译。
 
 1. 在其他应用里打字或点鼠标。首次操作开始计时，键盘和鼠标分别计数。
 2. 点橙色的「撕下小票」。新一张从零开始，小鱼也会换颜色。
@@ -66,3 +74,10 @@
 ## 灵感
 
 受到 [Clack Clack](https://github.com/Chingyim/Clack-Clack) 键鼠互动玩法启发。小票机、像素鱼、动画和代码均独立制作。
+
+---
+
+<p align="center">
+  <strong><a href="https://github.com/MoyuLabs">摸鱼实验室 · 更多桌面玩具</a></strong><br>
+  <a href="https://github.com/MoyuLabs/PawPaw">狗狗桌宠 PawPaw</a>　·　<a href="https://github.com/MoyuLabs/FishTank">摸鱼缸 FishTank</a>
+</p>
